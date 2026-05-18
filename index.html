@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cleanxol</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f5f5f5;
+    }
+
+    /* HEADER */
+    header {
+      background: #2d5ea8;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .login-btn {
+      background: white;
+      color: #2d5ea8;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .login-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .filters {
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 6px;
+      margin-right: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-body h3 {
+      margin: 5px 0;
+    }
+
+    .book-btn {
+      width: 100%;
+      padding: 8px;
+      background: #2d5ea8;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .book-btn:hover {
+      background: #1e4c8f;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Cleanxol</div>
+  <button class="login-btn" onclick="goToLogin()">Login</button>
+</header>
+
+<div class="container">
+
+  <h2>Our Services</h2>
+
+  <div class="filters">
+    <select id="category">
+      <option value="all">All Categories</option>
+      <option value="Cleaning">Cleaning</option>
+      <option value="Plumbing">Plumbing</option>
+      <option value="Laundry">Laundry</option>
+    </select>
+
+    <select id="price">
+      <option value="all">All Prices</option>
+      <option value="low">Below $60</option>
+      <option value="high">Above $60</option>
+    </select>
+  </div>
+
+  <div id="services" class="grid"></div>
+
+</div>
+
+<script>
+
+// SERVICES DATA
+const services = [
+  {
+    name: "House Cleaning",
+    category: "Cleaning",
+    price: 40,
+    rating: 4.5,
+    img: "https://images.unsplash.com/photo-1581578731548-c64695cc6952"
+  },
+  {
+    name: "Kitchen Cleaning",
+    category: "Cleaning",
+    price: 60,
+    rating: 4.7,
+    img: "https://images.unsplash.com/photo-1586201375761-83865001e31c"
+  },
+  {
+    name: "Window Cleaning",
+    category: "Cleaning",
+    price: 55,
+    rating: 4.3,
+    img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"
+  },
+  {
+    name: "Plumbing Service",
+    category: "Plumbing",
+    price: 80,
+    rating: 4.8,
+    img: "https://images.unsplash.com/photo-1607478900766-efe13248b125"
+  },
+  {
+    name: "Laundry Service",
+    category: "Laundry",
+    price: 70,
+    rating: 4.4,
+    img: "https://images.unsplash.com/photo-1590080877777-59a7a9c4c1d5"
+  }
+];
+
+// SHOW SERVICES
+function showServices(data) {
+  const container = document.getElementById("services");
+  container.innerHTML = "";
+
+  data.forEach(service => {
+
+    // safer id (no spaces issue)
+    const id = service.name.replace(/\s/g, "");
+
+    container.innerHTML += `
+      <div class="card">
+        <img src="${service.img}">
+        <div class="card-body">
+          <h3>${service.name}</h3>
+          <p>${service.category}</p>
+          <p>$${service.price}</p>
+          <p>⭐ ${service.rating}</p>
+
+          <select id="${id}">
+            <option>9:00 AM</option>
+            <option>11:00 AM</option>
+            <option>2:00 PM</option>
+            <option>5:00 PM</option>
+          </select>
+
+          <button class="book-btn" onclick="bookNow('${service.name}', '${id}')">
+            Book Now
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// BOOK NOW → LOGIN
+function bookNow(serviceName, id) {
+
+  let slot = document.getElementById(id).value;
+
+  localStorage.setItem("selectedService", JSON.stringify({
+    name: serviceName,
+    slot: slot
+  }));
+
+  window.location.href = "login.html";
+}
+
+function goToLogin() {
+  window.location.href = "login.html";
+}
+
+// FILTER
+function filterServices() {
+  let cat = document.getElementById("category").value;
+  let price = document.getElementById("price").value;
+
+  let filtered = [...services];
+
+  if (cat !== "all") {
+    filtered = filtered.filter(s => s.category === cat);
+  }
+
+  if (price === "low") {
+    filtered = filtered.filter(s => s.price < 60);
+  } else if (price === "high") {
+    filtered = filtered.filter(s => s.price >= 60);
+  }
+
+  showServices(filtered);
+}
+
+// EVENTS
+document.getElementById("category").addEventListener("change", filterServices);
+document.getElementById("price").addEventListener("change", filterServices);
+
+// INIT
+showServices(services);
+
+</script>
+
+</body>
+</html>
